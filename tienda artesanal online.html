@@ -1,0 +1,435 @@
+```html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Mundo Arte</title>
+
+<style>
+
+body{
+font-family:Arial;
+margin:0;
+background:#f4f4f4;
+}
+
+header{
+background:#222;
+color:white;
+padding:20px;
+text-align:center;
+}
+
+header button{
+margin:5px;
+padding:10px;
+background:#ff6600;
+color:white;
+border:none;
+cursor:pointer;
+}
+
+.banner{
+width:100%;
+height:300px;
+overflow:hidden;
+}
+
+.banner img{
+width:100%;
+height:300px;
+object-fit:cover;
+}
+
+.productos{
+display:flex;
+flex-wrap:wrap;
+justify-content:center;
+padding:20px;
+}
+
+.producto{
+background:white;
+margin:15px;
+padding:15px;
+width:220px;
+border-radius:10px;
+text-align:center;
+box-shadow:0 0 10px rgba(0,0,0,0.2);
+transition:0.3s;
+}
+
+.producto img{
+width:180px;
+height:150px;
+object-fit:cover;
+}
+
+.producto:hover{
+transform:scale(1.05);
+box-shadow:0 0 20px #ff6600;
+}
+
+.producto:hover h3,
+.producto:hover p{
+color:#ff6600;
+font-weight:bold;
+}
+
+button{
+padding:10px;
+background:#ff6600;
+color:white;
+border:none;
+cursor:pointer;
+margin:5px;
+}
+
+#carrito{
+position:fixed;
+right:0;
+top:0;
+width:320px;
+height:100%;
+background:white;
+border-left:2px solid #ccc;
+padding:20px;
+display:none;
+overflow:auto;
+}
+
+#adminLogin{
+display:none;
+text-align:center;
+margin:20px;
+}
+
+#adminPanel{
+display:none;
+background:white;
+padding:20px;
+margin:20px;
+border-radius:10px;
+}
+
+.whatsapp{
+position:fixed;
+bottom:20px;
+right:20px;
+background:#25D366;
+color:white;
+font-size:30px;
+padding:15px;
+border-radius:50%;
+text-decoration:none;
+box-shadow:0 0 10px rgba(0,0,0,0.3);
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+
+<h1>🎨 Mundo Arte</h1>
+
+<button onclick="abrirCarrito()">🛒 Carrito</button>
+<button onclick="mostrarLogin()">🔐 Admin</button>
+
+</header>
+
+<div class="banner">
+<img id="bannerImg" src="https://images.unsplash.com/photo-1519710164239-da123dc03ef4">
+</div>
+
+<h2 style="text-align:center">Productos</h2>
+
+<div class="productos" id="productos"></div>
+
+<div id="carrito">
+
+<h2>Tu carrito</h2>
+
+<ul id="listaCarrito"></ul>
+
+<p id="total"></p>
+
+<h3>Datos de envío</h3>
+
+<input id="nombreCliente" placeholder="Tu nombre"><br><br>
+<input id="direccionCliente" placeholder="Dirección"><br><br>
+<input id="telefonoCliente" placeholder="Teléfono"><br><br>
+<input id="correoCliente" placeholder="Correo"><br><br>
+
+<button onclick="enviarWhatsApp()">Comprar por WhatsApp</button>
+<button onclick="cerrarCarrito()">Cerrar</button>
+
+</div>
+
+<div id="adminLogin">
+
+<h2>Login Admin</h2>
+
+<input id="usuario" placeholder="Usuario"><br><br>
+<input id="clave" type="password" placeholder="Contraseña"><br><br>
+
+<button onclick="login()">Entrar</button>
+
+</div>
+
+<div id="adminPanel">
+
+<h2>Panel Admin</h2>
+
+<input id="nombre" placeholder="Nombre producto"><br><br>
+<input id="precio" placeholder="Precio"><br><br>
+<input id="imagen" placeholder="URL imagen"><br><br>
+
+<button onclick="agregarProducto()">Agregar Producto</button>
+
+<h3>Eliminar productos</h3>
+
+<div id="listaAdmin"></div>
+
+</div>
+
+<a href="https://wa.me/573107645169" class="whatsapp" target="_blank">
+💬
+</a>
+
+<script>
+
+let carrito=[];
+
+let productos = JSON.parse(localStorage.getItem("productos")) || [
+
+{
+nombre:"Figura de cerámica",
+precio:20000,
+imagen:"https://images.unsplash.com/photo-1600585154340-be6161a56a0c"
+},
+
+{
+nombre:"Vela artesanal",
+precio:15000,
+imagen:"https://images.unsplash.com/photo-1602526219043-bf5c1c4f0e1b"
+}
+
+];
+
+function mostrarProductos(){
+
+let contenedor=document.getElementById("productos");
+
+contenedor.innerHTML="";
+
+productos.forEach((p,i)=>{
+
+contenedor.innerHTML+=`
+
+<div class="producto">
+
+<img src="${p.imagen}">
+
+<h3>${p.nombre}</h3>
+
+<p>$${p.precio}</p>
+
+<button onclick="agregarCarrito('${p.nombre}',${p.precio})">
+Agregar al carrito
+</button>
+
+</div>
+
+`;
+
+});
+
+mostrarAdmin();
+
+}
+
+function agregarCarrito(nombre,precio){
+
+carrito.push({nombre,precio});
+
+mostrarCarrito();
+
+}
+
+function mostrarCarrito(){
+
+let lista=document.getElementById("listaCarrito");
+
+lista.innerHTML="";
+
+let total=0;
+
+carrito.forEach((p,i)=>{
+
+let item=document.createElement("li");
+
+item.innerHTML = p.nombre+" - $"+p.precio+
+" <button onclick='eliminarCarrito("+i+")'>❌</button>";
+
+lista.appendChild(item);
+
+total+=p.precio;
+
+});
+
+document.getElementById("total").textContent="Total: $"+total;
+
+}
+
+function eliminarCarrito(i){
+
+carrito.splice(i,1);
+
+mostrarCarrito();
+
+}
+
+function abrirCarrito(){
+
+document.getElementById("carrito").style.display="block";
+
+mostrarCarrito();
+
+}
+
+function cerrarCarrito(){
+
+document.getElementById("carrito").style.display="none";
+
+}
+
+function enviarWhatsApp(){
+
+let numero="573107645169";
+
+let nombre=document.getElementById("nombreCliente").value;
+let direccion=document.getElementById("direccionCliente").value;
+let telefono=document.getElementById("telefonoCliente").value;
+let correo=document.getElementById("correoCliente").value;
+
+let mensaje="Pedido Mundo Arte:%0A%0A";
+
+mensaje+="Cliente: "+nombre+"%0A";
+mensaje+="Dirección: "+direccion+"%0A";
+mensaje+="Teléfono: "+telefono+"%0A";
+mensaje+="Correo: "+correo+"%0A%0A";
+
+mensaje+="Productos:%0A";
+
+carrito.forEach(p=>{
+mensaje+=p.nombre+" - $"+p.precio+"%0A";
+});
+
+let url="https://wa.me/"+numero+"?text="+mensaje;
+
+window.open(url,"_blank");
+
+}
+
+function mostrarLogin(){
+
+document.getElementById("adminLogin").style.display="block";
+
+}
+
+function login(){
+
+let usuario=document.getElementById("usuario").value;
+let clave=document.getElementById("clave").value;
+
+if(usuario==="daniel" && clave==="2009abril"){
+
+document.getElementById("adminLogin").style.display="none";
+document.getElementById("adminPanel").style.display="block";
+
+mostrarAdmin();
+
+}else{
+
+alert("Acceso denegado");
+
+}
+
+}
+
+function agregarProducto(){
+
+let nombre=document.getElementById("nombre").value;
+let precio=document.getElementById("precio").value;
+let imagen=document.getElementById("imagen").value;
+
+productos.push({nombre,precio,imagen});
+
+localStorage.setItem("productos",JSON.stringify(productos));
+
+mostrarProductos();
+
+}
+
+function mostrarAdmin(){
+
+let lista=document.getElementById("listaAdmin");
+
+if(!lista) return;
+
+lista.innerHTML="";
+
+productos.forEach((p,i)=>{
+
+lista.innerHTML+=`
+
+<p>${p.nombre}
+<button onclick="eliminarProducto(${i})">Eliminar</button>
+</p>
+
+`;
+
+});
+
+}
+
+function eliminarProducto(i){
+
+productos.splice(i,1);
+
+localStorage.setItem("productos",JSON.stringify(productos));
+
+mostrarProductos();
+
+}
+
+mostrarProductos();
+
+let imagenes=[
+"https://images.unsplash.com/photo-1519710164239-da123dc03ef4",
+"https://images.unsplash.com/photo-1503602642458-232111445657",
+"https://images.unsplash.com/photo-1492724441997-5dc865305da7"
+];
+
+let indice=0;
+
+setInterval(function(){
+
+indice++;
+
+if(indice>=imagenes.length){
+indice=0;
+}
+
+document.getElementById("bannerImg").src=imagenes[indice];
+
+},3000);
+
+</script>
+
+</body>
+</html>
+```
+
